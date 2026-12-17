@@ -16,9 +16,51 @@
 
 ---
 
-## 🚀 快速开始与 CLI 用法
+## 📦 安装与更新指南
 
-> **环境要求**：Node.js `>= 18.0.0`
+> **环境要求**：Node.js `>= 18.0.0`（零外部依赖，无需编译构建）
+
+### 安装
+
+- **方式一：通过 npm 从 GitHub 全局安装（推荐）**
+  ```bash
+  npm install -g git+https://github.com/TwotwoPiggy/qijuzhu.git
+  qijuzhu --version
+  ```
+  安装完成后即可全局使用 `qijuzhu` 与 `qijuzhu-mcp` 命令。
+
+- **方式二：克隆源码本地链接（便于二次开发）**
+  ```bash
+  git clone https://github.com/TwotwoPiggy/qijuzhu.git
+  cd qijuzhu
+  npm link
+  ```
+
+- **方式三：导入 `/qijuzhu` Agent Skill（可选）**
+  将 [skills/qijuzhu/SKILL.md](skills/qijuzhu/SKILL.md) 复制到你的 AI 客户端技能目录（如 `~/.gemini/antigravity/skills/qijuzhu/SKILL.md`、`~/.claude/skills/qijuzhu/SKILL.md` 或项目内 `.agents/skills/qijuzhu/SKILL.md`）。
+
+### 更新
+
+- **全局安装方式**：重新执行安装命令拉取最新 `main` 分支：
+  ```bash
+  npm install -g git+https://github.com/TwotwoPiggy/qijuzhu.git
+  ```
+- **本地源码链接方式**：在本地仓库目录拉取最新代码即可即时生效（无需构建）：
+  ```bash
+  cd qijuzhu
+  git pull origin main
+  npm test
+  ```
+
+### 卸载
+
+```bash
+npm uninstall -g qijuzhu
+```
+
+---
+
+## 🚀 快速开始与 CLI 用法
 
 ```bash
 # 1. 创建永久业务背景档案（支持 --from-git 自动采集改动文件与最新提交）
