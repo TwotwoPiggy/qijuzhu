@@ -126,6 +126,18 @@ export function validateTaxNo(order: Order): boolean {
 
 ---
 
+## 🎯 内置 Skills 清单
+
+| Skill 名称 | 调用方式 | 路径 | 描述 |
+| :--- | :--- | :--- | :--- |
+| **`qijuzhu`** | `/qijuzhu` | [skills/qijuzhu/SKILL.md](skills/qijuzhu/SKILL.md) | 起居注 (qijuzhu) 统一入口：代码业务背景反查 (`why`)、任务完成后永久业务档案建档 (`record`)、`supersedes` 口径演化链管理、`@biz`/`@why` 源码锚点固化与防删改审计 |
+
+- **改前反查（Why）**：输入文件、行号、符号名或 `BIZ-ID`，自动聚合源码锚点、生效业务档案（区分 `active` 与 `superseded`）、Git 提交历史及 1~2 跳调用链红线。
+- **改后建档（Record）**：任务完成后提炼 `why` / `decisions` / `specialLogic`，默认携带 `fromGit: true` 建档绑定改动文件，维护 `supersedes` 演化链并在关键分支补齐 `// @biz` 注释锚点。
+- **健康审计（Audit）**：执行 `biz audit` 与 `audit-diff`，拦截幽灵 `@biz` 引用、失联文件及无授权删改的生效特殊逻辑锚点。
+
+---
+
 ## 📁 目录结构
 
 ```text
