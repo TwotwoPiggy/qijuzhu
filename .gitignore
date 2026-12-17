@@ -3,6 +3,8 @@ node_modules/
 .planning/
 .yongle/
 .sansheng/
+.agent/
+.agents/
 .DS_Store
 Thumbs.db
 *.log
