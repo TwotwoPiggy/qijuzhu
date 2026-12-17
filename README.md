@@ -122,7 +122,7 @@ export function validateTaxNo(order: Order): boolean {
 }
 ```
 
-> 配合内置技能 [skills/qijuzhu-why/SKILL.md](skills/qijuzhu-why/SKILL.md)，Agent 可在回答“这段代码为什么这么写”时自动优先调用 `qijuzhu_why`。
+> 配合内置统一技能 [skills/qijuzhu/SKILL.md](skills/qijuzhu/SKILL.md)，Agent 可按意图自动完成「改前反查 (`why`) → 改后建档 (`record`) → 锚点防删改审计 (`audit`)」的完整闭环。
 
 ---
 
@@ -146,8 +146,8 @@ qijuzhu/
 │   └── mcp/
 │       └── server.js           # 原生 JSON-RPC 2.0 Stdio MCP Server
 ├── skills/
-│   └── qijuzhu-why/
-│       └── SKILL.md            # /qijuzhu-why 交互技能规范
+│   └── qijuzhu/
+│       └── SKILL.md            # /qijuzhu 统一技能规范（反查 + 建档 + 审计）
 ├── test/                       # Node 原生测试套件
 └── package.json
 ```
