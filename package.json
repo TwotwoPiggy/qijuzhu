@@ -1,0 +1,33 @@
+{
+  "name": "qijuzhu",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "起居注 (qijuzhu)：代码业务背景、决策取舍与 @biz/@why 特殊逻辑双向溯源引擎（CLI + 原生 stdio MCP Server，零外部依赖）",
+  "main": "src/index.js",
+  "bin": {
+    "qijuzhu": "./bin/cli.js",
+    "qijuzhu-mcp": "./bin/mcp.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TwotwoPiggy/qijuzhu.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TwotwoPiggy/qijuzhu/issues"
+  },
+  "homepage": "https://github.com/TwotwoPiggy/qijuzhu#readme",
+  "scripts": {
+    "start": "node ./bin/cli.js",
+    "test": "node --test test/*.spec.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

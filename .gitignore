@@ -1,0 +1,9 @@
+node_modules/
+.qijuzhu/
+.planning/
+.yongle/
+.sansheng/
+.DS_Store
+Thumbs.db
+*.log
+coverage/
