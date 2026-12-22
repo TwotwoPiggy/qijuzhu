@@ -611,7 +611,7 @@ export function listBizContexts(cwd = process.cwd(), options = {}) {
     .filter(d => {
       if (statusFilter && statusFilter !== 'all' && d.status !== statusFilter) return false;
       if (query) {
-        const hay = `${d.id} ${d.title} ${d.summaryLine} ${d.files.join(' ')} ${d.symbols.join(' ')} ${d.reqs.join(' ')} ${d.body}`.toLowerCase();
+        const hay = `${d.id} ${d.title} ${d.summaryLine} ${d.externalRef || ''} ${d.files.join(' ')} ${d.symbols.join(' ')} ${d.reqs.join(' ')} ${d.rules.join(' ')} ${d.body}`.toLowerCase();
         if (!hay.includes(query)) return false;
       }
       return true;
@@ -623,6 +623,7 @@ export function listBizContexts(cwd = process.cwd(), options = {}) {
       createdAt: d.createdAt,
       updatedAt: d.updatedAt,
       summaryLine: d.summaryLine,
+      externalRef: d.externalRef || '',
       reqs: d.reqs,
       rules: d.rules,
       files: d.files,

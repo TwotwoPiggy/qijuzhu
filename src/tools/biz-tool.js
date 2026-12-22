@@ -5,20 +5,21 @@ import {
   listBizContexts,
   rebuildBizIndex,
   auditBizContext,
+  auditDiffBizAnchors,
 } from '../qijuzhu.js';
 
 export function createBizTool(config = {}) {
   return defineTool({
     name: 'qijuzhu_biz',
     annotations: { readOnlyHint: false, destructiveHint: false },
-    description: '【业务背景档案管理】创建永久业务背景卡 (BIZ-YYYYMMDD-xx)、绑定改动文件/符号/Commit、列出档案、0-Token 重建倒排索引，或审计源码幽灵 @biz 锚点与过期引用。',
+    description: '【业务背景档案管理】创建永久业务背景卡 (BIZ-YYYYMMDD-xx)、绑定改动文件/符号/Commit、列出档案、0-Token 重建倒排索引、审计源码幽灵 @biz 锚点与过期引用，或扫描 Git Diff 拦截未授权删改 @biz/@why 锚点。',
     riskLevel: 'medium',
     parameters: {
       action: {
         type: 'string',
         required: true,
-        enum: ['create', 'link', 'list', 'reindex', 'audit'],
-        description: '操作类型: "create" (新建业务背景档案) | "link" (绑定文件/符号/提交) | "list" (列表检索) | "reindex" (重建倒排索引) | "audit" (防腐化审计)',
+        enum: ['create', 'link', 'list', 'reindex', 'audit', 'audit-diff'],
+        description: '操作类型: "create" (新建业务背景档案) | "link" (绑定文件/符号/提交) | "list" (列表检索) | "reindex" (重建倒排索引) | "audit" (全仓防腐化审计) | "audit-diff" (Git Diff @biz/@why 防误删审计)',
       },
       cwd: {
         type: 'string',
@@ -95,7 +96,7 @@ export function createBizTool(config = {}) {
       externalRef: {
         type: 'string',
         required: false,
-        description: '外部需求单/工单号（如 JIRA-1234 / 飞书需求链接）',
+        description: '外部需求单/工单号（如 PingCode PC-1234 / JIRA-1234 / 飞书需求链接）',
       },
       superagentRefs: {
         type: 'array',
@@ -117,13 +118,18 @@ export function createBizTool(config = {}) {
       query: {
         type: 'string',
         required: false,
-        description: 'list 时按关键词过滤',
+        description: 'list 时按关键词过滤（支持匹配 ID、标题、外部单号 externalRef、文件、符号、需求/规则号及正文）',
       },
       includeGit: {
         type: 'boolean',
         required: false,
         default: false,
         description: 'reindex 时是否同时扫描近期 Git Commit Trailer',
+      },
+      diffText: {
+        type: 'string',
+        required: false,
+        description: 'audit-diff 时可选传入自定义 unified diff 文本；留空则自动检查当前工作区 git diff HEAD',
       },
     },
     output: {
@@ -137,6 +143,7 @@ export function createBizTool(config = {}) {
           stats: { type: 'object' },
           items: { type: 'array' },
           audit: { type: 'object' },
+          auditDiff: { type: 'object' },
           message: { type: 'string' },
         },
       },
@@ -147,8 +154,19 @@ export function createBizTool(config = {}) {
           if (items.length === 0) {
             return [{ type: 'text', text: '📚 当前尚无业务背景档案（可通过 `qijuzhu_biz({ action: "create", ... })` 创建）。' }];
           }
-          const lines = items.map(i => `- \`[${i.id}]\` (${i.status}) **${i.title}** — ${i.summaryLine || '无摘要'} [文件: ${i.files.length}]`);
+          const lines = items.map(i => {
+            const refTag = i.externalRef ? ` [单号: ${i.externalRef}]` : '';
+            return `- \`[${i.id}]\` (${i.status}) **${i.title}** — ${i.summaryLine || '无摘要'}${refTag} [文件: ${i.files.length}]`;
+          });
           return [{ type: 'text', text: `📚 [业务背景档案列表] 共 ${items.length} 条:\n${lines.join('\n')}` }];
+        }
+        if (action === 'audit-diff') {
+          const d = val.auditDiff || {};
+          const lines = [d.summary || val.message || (val.success ? '✅ Diff @biz/@why 锚点审计通过' : '❌ Diff 检测到未授权锚点变更')];
+          for (const v of d.violations || []) {
+            lines.push(`- ❌ ${v.file}: ${v.title} (${v.reason})`);
+          }
+          return [{ type: 'text', text: lines.join('\n') }];
         }
         if (action === 'audit') {
           const a = val.audit || {};
@@ -228,6 +246,16 @@ export function createBizTool(config = {}) {
           audit,
           stats: audit.stats,
           message: audit.passed ? '业务溯源审计通过，0 幽灵引用，0 失联文件。' : '检测到幽灵引用或失联文件，请核查。',
+        };
+      }
+
+      if (action === 'audit-diff' || action === 'audit_diff') {
+        const diffAudit = auditDiffBizAnchors(cwd, typeof args.diffText === 'string' ? args.diffText : '');
+        return {
+          success: diffAudit.passed,
+          action: 'audit-diff',
+          auditDiff: diffAudit,
+          message: diffAudit.summary,
         };
       }
 

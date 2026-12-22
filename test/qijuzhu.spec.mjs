@@ -347,6 +347,7 @@ describe('起居注 (qijuzhu) 独立双向溯源引擎全链路测试套件', ()
       cliPath, 'biz', 'create',
       '--title', '移动端 Token 时钟漂移兼容',
       '--why', '部分老安卓机型系统时间慢 3~5 分钟',
+      '--external-ref', 'PC-1234',
       '--files', 'src/auth.js',
       '--json',
     ], { cwd: tmpDir, encoding: 'utf-8', windowsHide: true });
@@ -390,10 +391,54 @@ describe('起居注 (qijuzhu) 独立双向溯源引擎全链路测试套件', ()
       jsonrpc: '2.0',
       id: 10,
       method: 'tools/call',
-      params: { name: 'qijuzhu_biz', arguments: { action: 'list' } },
+      params: { name: 'qijuzhu_biz', arguments: { action: 'list', query: 'PC-1234' } },
     });
     assert.strictEqual(bizListRes.result.isError, false);
     assert.strictEqual(bizListRes.result.structuredContent.items.length, 1);
+    assert.strictEqual(bizListRes.result.structuredContent.items[0].externalRef, 'PC-1234');
+    assert.ok(bizListRes.result.content[0].text.includes('PC-1234'));
+
+    const diffAuditFailRes = await server.handleMessage({
+      jsonrpc: '2.0',
+      id: 101,
+      method: 'tools/call',
+      params: {
+        name: 'qijuzhu_biz',
+        arguments: {
+          action: 'audit-diff',
+          diffText: [
+            'diff --git a/src/auth.js b/src/auth.js',
+            '--- a/src/auth.js',
+            '+++ b/src/auth.js',
+            '-  // @why: 兼容移动端旧版本 5 分钟时钟漂移',
+          ].join('\n'),
+        },
+      },
+    });
+    assert.strictEqual(diffAuditFailRes.result.isError, false);
+    assert.strictEqual(diffAuditFailRes.result.structuredContent.success, false);
+    assert.strictEqual(diffAuditFailRes.result.structuredContent.auditDiff.violations.length, 1);
+    assert.ok(diffAuditFailRes.result.content[0].text.includes('src/auth.js'));
+
+    const diffAuditPassRes = await server.handleMessage({
+      jsonrpc: '2.0',
+      id: 102,
+      method: 'tools/call',
+      params: {
+        name: 'qijuzhu_biz',
+        arguments: {
+          action: 'audit-diff',
+          diffText: [
+            'diff --git a/src/auth.js b/src/auth.js',
+            '--- a/src/auth.js',
+            '+++ b/src/auth.js',
+            '+  // normal comment',
+          ].join('\n'),
+        },
+      },
+    });
+    assert.strictEqual(diffAuditPassRes.result.isError, false);
+    assert.strictEqual(diffAuditPassRes.result.structuredContent.success, true);
 
     const whyCallRes = await server.handleMessage({
       jsonrpc: '2.0',
