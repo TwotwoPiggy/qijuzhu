@@ -22,15 +22,19 @@
 
 ### 安装
 
-- **方式一：通过 npm 从 GitHub 全局安装（推荐）**
+- **方式一：通过 npm 全局安装（推荐）**
   ```bash
-  npm install -g git+https://github.com/TwotwoPiggy/qijuzhu.git
+  npm install -g qijuzhu
   qijuzhu --version
   ```
-  安装完成后即可全局使用 `qijuzhu` 与 `qijuzhu-mcp` 命令。
+  安装完成后即可全局使用 `qijuzhu` 与 `qijuzhu-mcp` 命令（若仅通过 MCP 使用，也可不全局安装，直接在客户端配置 `npx -y qijuzhu mcp`）。
 
-- **方式二：克隆源码本地链接（便于二次开发）**
+- **方式二：从 GitHub 安装最新 `main` 或本地源码链接（尝鲜 / 二次开发）**
   ```bash
+  # 直接从 GitHub 安装最新 main 分支
+  npm install -g git+https://github.com/TwotwoPiggy/qijuzhu.git
+
+  # 或克隆源码本地链接
   git clone https://github.com/TwotwoPiggy/qijuzhu.git
   cd qijuzhu
   npm link
@@ -41,12 +45,16 @@
 
 ### 更新
 
-- **全局安装方式**：重新执行安装命令拉取最新 `main` 分支：
+- **npm 全局安装方式**：升级到 npm 最新版本：
   ```bash
-  npm install -g git+https://github.com/TwotwoPiggy/qijuzhu.git
+  npm install -g qijuzhu@latest
   ```
-- **本地源码链接方式**：在本地仓库目录拉取最新代码即可即时生效（无需构建）：
+- **GitHub / 本地源码链接方式**：
   ```bash
+  # GitHub 方式
+  npm install -g git+https://github.com/TwotwoPiggy/qijuzhu.git
+
+  # 本地源码链接方式（拉取即生效，无需构建）
   cd qijuzhu
   git pull origin main
   npm test
